@@ -81,10 +81,10 @@
         </div>
 
         <!-- ЭКРАН 2: ОПЛАТА И ЗАГРУЗКА ЧЕКА -->
-        <div id="tab-checkout" class="tab-content">
+        <div id="tab-checkout" class="tab-content" style="display: none;">
             <header class="header animate-fade">
                 <h1>Оплата заказа</h1>
-                <p>Переведите средства и загрузите скриншот чека</p>
+                <p>Переведите средства и прикрепите чек</p>
             </header>
 
             <div class="card animate-fade">
@@ -110,23 +110,23 @@
                     <p class="price-big" id="price-ton-val">0 TON</p>
                 </div>
 
-                <!-- Блок загрузки чека -->
+                <!-- Загрузка чека -->
                 <div class="receipt-upload-box">
                     <label class="input-label">Скриншот чека оплаты *</label>
                     <input type="file" id="receipt-file" accept="image/*" onchange="handleReceiptUpload(event)">
                     <div id="receipt-preview-container" class="preview-container">
-                        <span id="receipt-placeholder">📷 Нажмите, чтобы выбрать фото чека</span>
+                        <span id="receipt-placeholder">📷 Нажмите, чтобы выбрать скриншот</span>
                         <img id="receipt-img-preview" src="" alt="Чек" style="display:none;">
                     </div>
                 </div>
 
-                <button class="action-btn" id="submit-btn" onclick="completeOrder()" disabled>✅ Прикрепите чек для отправки</button>
-                <button class="secondary-btn" onclick="cancelCheckout()">⬅️ Назад</button>
+                <button class="action-btn" id="submit-btn" onclick="completeOrder()" disabled>⚠️ Прикрепите чек для отправки</button>
+                <button class="secondary-btn" onclick="cancelCheckout()">⬅️ Назад в магазин</button>
             </div>
         </div>
 
         <!-- ЭКРАН 3: ПРОФИЛЬ -->
-        <div id="tab-profile" class="tab-content">
+        <div id="tab-profile" class="tab-content" style="display: none;">
             <header class="header animate-fade">
                 <h1>Личный кабинет</h1>
                 <p>Ваша статистика покупок</p>
@@ -140,15 +140,15 @@
         </div>
 
         <!-- ЭКРАН 4: ПОМОЩЬ -->
-        <div id="tab-help" class="tab-content">
+        <div id="tab-help" class="tab-content" style="display: none;">
             <header class="header animate-fade">
                 <h1>Поддержка</h1>
                 <p>Мы на связи 24/7</p>
             </header>
             <div class="card help-links animate-fade">
-                <a href="https://t.me/Dimas_BMW" target="_blank" class="help-item"><span>👨‍💻 Администратор</span><span>➔</span></a>
-                <a href="https://t.me/yosaysoy" target="_blank" class="help-item"><span>🛠 Разработчик</span><span>➔</span></a>
-                <a href="https://t.me/magashopstar" target="_blank" class="help-item"><span>📢 Telegram канал</span><span>➔</span></a>
+                <a href="https://t.me/your_admin_username" target="_blank" class="help-item"><span>👨‍💻 Администратор</span><span>➔</span></a>
+                <a href="https://t.me/your_dev_username" target="_blank" class="help-item"><span>🛠 Разработчик</span><span>➔</span></a>
+                <a href="https://t.me/your_channel" target="_blank" class="help-item"><span>📢 Telegram канал</span><span>➔</span></a>
             </div>
         </div>
     </div>
