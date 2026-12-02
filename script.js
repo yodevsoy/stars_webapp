@@ -27,7 +27,6 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    // Клик по блоку превью открывает выбор файла
     const previewBox = document.getElementById('receipt-preview-container');
     const fileInput = document.getElementById('receipt-file');
     if (previewBox && fileInput) {
@@ -36,45 +35,54 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 function switchMainTab(tab, event) {
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+        content.style.display = 'none';
+    });
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
 
     if (event && event.currentTarget) {
         event.currentTarget.classList.add('active');
     }
 
+    let activeTab = document.getElementById(`tab-${tab}`);
+    if (activeTab) {
+        activeTab.style.display = 'block';
+        activeTab.classList.add('active');
+    }
+
     if (tab === 'shop') {
-        document.getElementById('tab-shop').classList.add('active');
+        document.getElementById('main-nav').style.display = 'flex';
         if (tg.MainButton) {
             tg.MainButton.text = "ПЕРЕЙТИ К ОПЛАТЕ";
             tg.MainButton.show();
         }
-    } else if (tab === 'profile') {
-        document.getElementById('tab-profile').classList.add('active');
-        loadProfileData();
+    } else {
         if (tg.MainButton) tg.MainButton.hide();
-    } else if (tab === 'help') {
-        document.getElementById('tab-help').classList.add('active');
-        if (tg.MainButton) tg.MainButton.hide();
+        if (tab === 'profile') loadProfileData();
     }
 }
 
 function switchStoreTab(tab, event) {
     currentStoreTab = tab;
     document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.store-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.store-section').forEach(s => {
+        s.classList.remove('active');
+        s.style.display = 'none';
+    });
 
     if (event && event.currentTarget) {
         event.currentTarget.classList.add('active');
     }
 
-    if (tab === 'stars') {
-        document.getElementById('section-stars').classList.add('active');
-        calculateStars();
-    } else {
-        document.getElementById('section-premium').classList.add('active');
-        updatePrices();
+    let activeSec = document.getElementById(`section-${tab}`);
+    if (activeSec) {
+        activeSec.style.display = 'block';
+        activeSec.classList.add('active');
     }
+
+    if (tab === 'stars') calculateStars();
+    else updatePrices();
 }
 
 function updatePrices() {
@@ -106,7 +114,7 @@ function prepareCheckout() {
     let curr = document.getElementById('currency').value;
     let targetInput = document.getElementById('target-username').value.trim();
     let target = targetInput.replace(/^@/, '');
-
+    
     let user = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
     if (!target && user) {
         target = user.username || user.id.toString();
@@ -132,7 +140,6 @@ function prepareCheckout() {
     document.getElementById('price-fiat-val').innerText = price.toLocaleString() + ' ' + rates[curr].symbol;
     document.getElementById('price-ton-val').innerText = tonVal + ' TON';
 
-    // Сбрасываем чек при новом входе в оплату
     receiptBase64Data = null;
     document.getElementById('receipt-file').value = '';
     document.getElementById('receipt-placeholder').style.display = 'block';
@@ -141,8 +148,15 @@ function prepareCheckout() {
     imgPrev.src = '';
     updateSubmitButton();
 
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.getElementById('tab-checkout').classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.remove('active');
+        c.style.display = 'none';
+    });
+    
+    let checkoutTab = document.getElementById('tab-checkout');
+    checkoutTab.style.display = 'block';
+    checkoutTab.classList.add('active');
+
     document.getElementById('main-nav').style.display = 'none';
     if (tg.MainButton) tg.MainButton.hide();
 }
@@ -150,35 +164,46 @@ function prepareCheckout() {
 function selectPayMethod(method, event) {
     selectedPayMethod = method;
     document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.pay-info-box').forEach(box => box.classList.remove('active'));
-
+    document.querySelectorAll('.pay-info-box').forEach(box => {
+        box.classList.remove('active');
+        box.style.display = 'none';
+    });
+    
     if (event && event.currentTarget) {
         event.currentTarget.classList.add('active');
     }
-    document.getElementById(`method-${method}`).classList.add('active');
+    let activeBox = document.getElementById(`method-${method}`);
+    if (activeBox) {
+        activeBox.style.display = 'block';
+        activeBox.classList.add('active');
+    }
 }
 
 function cancelCheckout() {
     document.getElementById('tab-checkout').classList.remove('active');
-    document.getElementById('tab-shop').classList.add('active');
+    document.getElementById('tab-checkout').style.display = 'none';
+    
+    let shopTab = document.getElementById('tab-shop');
+    shopTab.style.display = 'block';
+    shopTab.classList.add('active');
+
     document.getElementById('main-nav').style.display = 'flex';
     if (tg.MainButton) tg.MainButton.show();
 }
 
-// Обработка загруженного чека и конвертация в Base64
 function handleReceiptUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = function(e) {
-        receiptBase64Data = e.target.result; // Base64 строка
-
+        receiptBase64Data = e.target.result;
+        
         let imgPrev = document.getElementById('receipt-img-preview');
         imgPrev.src = receiptBase64Data;
         imgPrev.style.display = 'block';
         document.getElementById('receipt-placeholder').style.display = 'none';
-
+        
         updateSubmitButton();
     };
     reader.readAsDataURL(file);
@@ -202,7 +227,7 @@ function completeOrder() {
     }
 
     currentOrderData.payment_method = selectedPayMethod;
-    currentOrderData.receipt_base64 = receiptBase64Data; // Передаем чек
+    currentOrderData.receipt_base64 = receiptBase64Data;
 
     tg.sendData(JSON.stringify(currentOrderData));
     setTimeout(() => {
