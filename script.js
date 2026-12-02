@@ -30,7 +30,9 @@ document.addEventListener("DOMContentLoaded", function() {
     const previewBox = document.getElementById('receipt-preview-container');
     const fileInput = document.getElementById('receipt-file');
     if (previewBox && fileInput) {
-        previewBox.addEventListener('click', () => fileInput.click());
+        previewBox.addEventListener('click', () => {
+            fileInput.click();
+        });
     }
 });
 
@@ -191,20 +193,42 @@ function cancelCheckout() {
     if (tg.MainButton) tg.MainButton.show();
 }
 
+// Сжатие и обработка изображения чека для прохождения лимитов Telegram WebApp
 function handleReceiptUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = function(e) {
-        receiptBase64Data = e.target.result;
-        
-        let imgPrev = document.getElementById('receipt-img-preview');
-        imgPrev.src = receiptBase64Data;
-        imgPrev.style.display = 'block';
-        document.getElementById('receipt-placeholder').style.display = 'none';
-        
-        updateSubmitButton();
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            
+            // Уменьшаем размер до оптимального для быстрой передачи (макс ширина 800px)
+            const MAX_WIDTH = 800;
+            if (width > MAX_WIDTH) {
+                height = Math.round((height * MAX_WIDTH) / width);
+                width = MAX_WIDTH;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Конвертируем в JPEG с качеством 0.7 для уменьшения веса
+            receiptBase64Data = canvas.toDataURL('image/jpeg', 0.7);
+
+            let imgPrev = document.getElementById('receipt-img-preview');
+            imgPrev.src = receiptBase64Data;
+            imgPrev.style.display = 'block';
+            document.getElementById('receipt-placeholder').style.display = 'none';
+            
+            updateSubmitButton();
+        };
+        img.src = e.target.result;
     };
     reader.readAsDataURL(file);
 }
@@ -213,9 +237,11 @@ function updateSubmitButton() {
     let btn = document.getElementById('submit-btn');
     if (receiptBase64Data) {
         btn.disabled = false;
+        btn.classList.add('btn-active');
         btn.innerText = "✅ Отправить заказ и чек";
     } else {
         btn.disabled = true;
+        btn.classList.remove('btn-active');
         btn.innerText = "⚠️ Прикрепите чек для отправки";
     }
 }
@@ -229,10 +255,14 @@ function completeOrder() {
     currentOrderData.payment_method = selectedPayMethod;
     currentOrderData.receipt_base64 = receiptBase64Data;
 
-    tg.sendData(JSON.stringify(currentOrderData));
-    setTimeout(() => {
-        tg.close();
-    }, 150);
+    try {
+        tg.sendData(JSON.stringify(currentOrderData));
+        setTimeout(() => {
+            tg.close();
+        }, 200);
+    } catch (err) {
+        alert("Ошибка отправки данных: " + err.message);
+    }
 }
 
 function loadProfileData() {
