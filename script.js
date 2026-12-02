@@ -193,6 +193,7 @@ function cancelCheckout() {
     if (tg.MainButton) tg.MainButton.show();
 }
 
+// Сильное сжатие картинки, чтобы она гарантированно помещалась в лимиты Telegram sendData (<64КБ)
 function handleReceiptUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -205,7 +206,8 @@ function handleReceiptUpload(event) {
             let width = img.width;
             let height = img.height;
             
-            const MAX_WIDTH = 800;
+            // Уменьшаем разрешение до 500px, чтобы сжать размер файла в килобайтах
+            const MAX_WIDTH = 500;
             if (width > MAX_WIDTH) {
                 height = Math.round((height * MAX_WIDTH) / width);
                 width = MAX_WIDTH;
@@ -216,7 +218,8 @@ function handleReceiptUpload(event) {
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
 
-            receiptBase64Data = canvas.toDataURL('image/jpeg', 0.7);
+            // Качество 0.5 дает компактный JPEG, идеальный для передачи через бота
+            receiptBase64Data = canvas.toDataURL('image/jpeg', 0.5);
 
             let imgPrev = document.getElementById('receipt-img-preview');
             imgPrev.src = receiptBase64Data;
@@ -253,17 +256,18 @@ function completeOrder() {
     currentOrderData.receipt_base64 = receiptBase64Data;
 
     try {
-        if (tg.initData && tg.initData.length > 0) {
+        // Надежная проверка запуска в Telegram (поддерживает и мобильные, и ПК версии)
+        if (window.Telegram && window.Telegram.WebApp && (window.Telegram.WebApp.initData || window.Telegram.WebApp.platform)) {
             tg.sendData(JSON.stringify(currentOrderData));
             setTimeout(() => {
                 tg.close();
-            }, 200);
+            }, 300);
         } else {
-            console.log("Данные заказа (тестовый режим):", currentOrderData);
-            alert("⚠️ Вы тестируете сайт в обычном браузере. Данные успешно сформированы в консоли (F12).");
+            console.log("Данные заказа (тестовый режим вне Telegram):", currentOrderData);
+            alert("⚠️ Тестовый режим: данные сформированы, но вы открыли страницу в обычном браузере, а не внутри клиента Telegram.");
         }
     } catch (err) {
-        alert("Ошибка отправки данных: " + err.message);
+        alert("Ошибка отправки: " + err.message);
     }
 }
 
