@@ -193,7 +193,6 @@ function cancelCheckout() {
     if (tg.MainButton) tg.MainButton.show();
 }
 
-// Сжатие и обработка изображения чека для прохождения лимитов Telegram WebApp
 function handleReceiptUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -206,7 +205,6 @@ function handleReceiptUpload(event) {
             let width = img.width;
             let height = img.height;
             
-            // Уменьшаем размер до оптимального для быстрой передачи (макс ширина 800px)
             const MAX_WIDTH = 800;
             if (width > MAX_WIDTH) {
                 height = Math.round((height * MAX_WIDTH) / width);
@@ -218,7 +216,6 @@ function handleReceiptUpload(event) {
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
 
-            // Конвертируем в JPEG с качеством 0.7 для уменьшения веса
             receiptBase64Data = canvas.toDataURL('image/jpeg', 0.7);
 
             let imgPrev = document.getElementById('receipt-img-preview');
@@ -256,10 +253,15 @@ function completeOrder() {
     currentOrderData.receipt_base64 = receiptBase64Data;
 
     try {
-        tg.sendData(JSON.stringify(currentOrderData));
-        setTimeout(() => {
-            tg.close();
-        }, 200);
+        if (tg.initData && tg.initData.length > 0) {
+            tg.sendData(JSON.stringify(currentOrderData));
+            setTimeout(() => {
+                tg.close();
+            }, 200);
+        } else {
+            console.log("Данные заказа (тестовый режим):", currentOrderData);
+            alert("⚠️ Вы тестируете сайт в обычном браузере. Данные успешно сформированы в консоли (F12).");
+        }
     } catch (err) {
         alert("Ошибка отправки данных: " + err.message);
     }
