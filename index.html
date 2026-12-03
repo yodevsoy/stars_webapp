@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MagaShop</title>
+    <meta name="theme-color" content="#f5faf6">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="brand-bar">
+            <div class="brand-text">
+                <span class="brand-title">MagaShop</span>
+                <span class="brand-sub">Stars &amp; Premium</span>
+            </div>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему" aria-pressed="false" title="Сменить тему">
+                <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+                <span class="theme-toggle-label">Тема</span>
+            </button>
+        </header>
+
+        <!-- Навигация -->
+        <nav class="nav-tabs" id="main-nav">
+            <button class="nav-btn active" data-tab="shop" onclick="switchMainTab('shop', event)">🛒 Магазин</button>
+            <button class="nav-btn" data-tab="profile" onclick="switchMainTab('profile', event)">👤 Профиль</button>
+            <button class="nav-btn" data-tab="help" onclick="switchMainTab('help', event)">🆘 Помощь</button>
+        </nav>
+
+        <!-- ЭКРАН 1: МАГАЗИН -->
+        <section id="tab-shop" class="tab-content active">
+            <div class="card glass-card">
+                <div class="sub-tabs">
+                    <button class="sub-btn active" onclick="switchStoreTab('stars', event)">⭐ Звёзды</button>
+                    <button class="sub-btn" onclick="switchStoreTab('premium', event)">👑 Premium</button>
+                </div>
+
+                <div class="currency-section">
+                    <span class="section-label">Валюта оплаты</span>
+                    <div class="currency-pills" id="currency-pills">
+                        <button class="curr-pill active" data-curr="RUB" onclick="selectCurrency('RUB', this)">₽ RUB</button>
+                        <button class="curr-pill" data-curr="UZS" onclick="selectCurrency('UZS', this)">сум UZS</button>
+                        <button class="curr-pill" data-curr="KZT" onclick="selectCurrency('KZT', this)">₸ KZT</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Звезды -->
+            <div id="section-stars" class="store-section active">
+                <div class="card glass-card">
+                    <div class="card-head-row">
+                        <label class="input-label" for="stars-amount">Количество звёзд</label>
+                        <span class="min-badge">от 50 ⭐</span>
+                    </div>
+
+                    <div class="preset-grid" id="stars-presets">
+                        <button class="preset-chip" onclick="setStarsPreset(50, this)">50 ⭐</button>
+                        <button class="preset-chip active" onclick="setStarsPreset(100, this)">100 ⭐</button>
+                        <button class="preset-chip" onclick="setStarsPreset(250, this)">250 ⭐</button>
+                        <button class="preset-chip" onclick="setStarsPreset(500, this)">500 ⭐</button>
+                        <button class="preset-chip" onclick="setStarsPreset(1000, this)">1 000 ⭐</button>
+                        <button class="preset-chip" onclick="setStarsPreset(2500, this)">2 500 ⭐</button>
+                    </div>
+
+                    <div class="input-box">
+                        <span class="input-icon">⭐</span>
+                        <input type="number" id="stars-amount" value="100" min="50" max="1000000" oninput="onStarsInput()">
+                    </div>
+
+                    <div class="price-summary">
+                        <div class="price-summary-left">
+                            <span class="summary-caption">К оплате</span>
+                            <span class="ton-equiv" id="stars-ton-equiv">≈ 0.00 TON</span>
+                        </div>
+                        <strong class="price-total-value" id="stars-total">0 ₽</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Премиум -->
+            <div id="section-premium" class="store-section">
+                <div class="tariffs-grid">
+                    <div class="tariff-card active" onclick="selectTariff(3, this)">
+                        <span class="tariff-duration">3 мес.</span>
+                        <p class="tariff-price" id="p-3">0 ₽</p>
+                        <span class="tariff-ton" id="pt-3">≈ 0 TON</span>
+                    </div>
+                    <div class="tariff-card" onclick="selectTariff(6, this)">
+                        <span class="tariff-badge">Выгодно</span>
+                        <span class="tariff-duration">6 мес.</span>
+                        <p class="tariff-price" id="p-6">0 ₽</p>
+                        <span class="tariff-ton" id="pt-6">≈ 0 TON</span>
+                    </div>
+                    <div class="tariff-card" onclick="selectTariff(12, this)">
+                        <span class="tariff-badge badge-gold">Топ</span>
+                        <span class="tariff-duration">12 мес.</span>
+                        <p class="tariff-price" id="p-12">0 ₽</p>
+                        <span class="tariff-ton" id="pt-12">≈ 0 TON</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Получатель -->
+            <div class="card glass-card">
+                <div class="card-head-row">
+                    <label class="input-label" for="target-username">Получатель (Username)</label>
+                    <button type="button" class="mini-pill-btn" onclick="fillSelfRecipient()">👤 Себе</button>
+                </div>
+                <div class="input-box">
+                    <span class="prefix">@</span>
+                    <input type="text" id="target-username" placeholder="оставьте пустым для себя" autocomplete="off" autocapitalize="none" oninput="updateRecipientPreview()">
+                </div>
+                <div id="recipient-preview" class="recipient-preview" hidden>
+                    <div class="recipient-avatar-wrap">
+                        <img id="recipient-avatar" class="recipient-avatar" alt="" hidden>
+                        <span id="recipient-avatar-fallback" class="recipient-avatar-fallback">?</span>
+                    </div>
+                    <span id="recipient-preview-name" class="recipient-preview-name"></span>
+                    <button type="button" class="recipient-clear" aria-label="Очистить получателя" onclick="clearRecipient()">×</button>
+                </div>
+                <small class="hint">Звёзды или подписка придут мгновенно после подтверждения</small>
+            </div>
+
+            <button class="primary-cta" onclick="prepareCheckout()">
+                <span>Перейти к оплате</span>
+                <span class="cta-arrow">→</span>
+            </button>
+        </section>
+
+        <!-- ЭКРАН 2: ОПЛАТА -->
+        <section id="tab-checkout" class="tab-content">
+            <div class="checkout-header">
+                <button class="back-pill" onclick="cancelCheckout()">← Назад</button>
+                <h2>Оплата заказа</h2>
+            </div>
+
+            <div class="card glass-card">
+                <div class="invoice-rows">
+                    <div class="invoice-row">
+                        <span class="inv-key">Товар</span>
+                        <strong class="inv-val" id="inv-item">-</strong>
+                    </div>
+                    <div class="invoice-row">
+                        <span class="inv-key">Получатель</span>
+                        <strong class="inv-val" id="inv-target">-</strong>
+                    </div>
+                </div>
+
+                <div class="pay-methods">
+                    <button class="pay-method-btn active" onclick="selectPayMethod('card', event)">💳 Карта</button>
+                    <button class="pay-method-btn" onclick="selectPayMethod('ton', event)">💎 TON</button>
+                </div>
+
+                <div id="method-card" class="pay-info-box active">
+                    <div class="card-head-row">
+                        <span class="input-label">Реквизиты (<span id="curr-label">RUB</span>)</span>
+                        <span class="copy-hint">Нажмите для копирования</span>
+                    </div>
+                    <div class="code-block" id="reqs-text" onclick="copyElementText('reqs-text')">Загрузка...</div>
+                    <div class="checkout-amount-box">
+                        <span>Сумма к переводу</span>
+                        <strong class="price-big" id="price-fiat-val">0 ₽</strong>
+                    </div>
+                </div>
+
+                <div id="method-ton" class="pay-info-box">
+                    <div class="card-head-row">
+                        <span class="input-label">Адрес TON-кошелька</span>
+                        <span class="copy-hint">Нажмите для копирования</span>
+                    </div>
+                    <div class="code-block" id="ton-wallet-text" onclick="copyElementText('ton-wallet-text')">Загрузка...</div>
+                    <div class="checkout-amount-box">
+                        <span>Сумма к переводу</span>
+                        <strong class="price-big ton-color" id="price-ton-val">0 TON</strong>
+                    </div>
+                </div>
+
+                <div class="step-notice">
+                    <div class="step-icon">📸</div>
+                    <div class="step-text">
+                        <b>Как завершить заказ:</b> переведите сумму по реквизитам выше и нажмите кнопку ниже. Окно закроется, после чего отправьте <b>скриншот чека</b> прямо в чат с ботом.
+                    </div>
+                </div>
+
+                <button class="primary-cta cta-confirm" id="submit-btn" onclick="completeOrder()">
+                    <span>✅ Я оплатил — отправить заказ</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ЭКРАН 3: ПРОФИЛЬ -->
+        <section id="tab-profile" class="tab-content">
+            <div class="card glass-card profile-hero">
+                <div class="avatar-ring">
+                    <img id="prof-avatar-img" class="avatar-img" src="" alt="Аватар" style="display:none;">
+                    <div id="prof-avatar-fallback" class="avatar-fallback">?</div>
+                </div>
+                <h2 id="prof-name" class="profile-name">Пользователь</h2>
+                <div class="profile-meta">
+                    <span id="prof-username" class="meta-chip">@username</span>
+                    <button type="button" id="prof-id-btn" class="meta-chip id-chip" onclick="copyUserId()">
+                        ID: <span id="prof-id">-</span>
+                    </button>
+                </div>
+                <span id="prof-joined" class="joined-text">В магазине с —</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-tile">
+                    <span class="stat-icon">🛍</span>
+                    <strong class="stat-val" id="prof-orders">0</strong>
+                    <span class="stat-label">Заказов</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-icon">⭐</span>
+                    <strong class="stat-val gold-text" id="prof-stars">0</strong>
+                    <span class="stat-label">Куплено звёзд</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-icon">👑</span>
+                    <strong class="stat-val prem-text" id="prof-premiums">0</strong>
+                    <span class="stat-label">Premium</span>
+                </div>
+            </div>
+
+            <section class="purchase-story card glass-card" aria-labelledby="purchase-story-title">
+                <div class="story-heading">
+                    <div>
+                        <span class="story-kicker">ВАША КОЛЛЕКЦИЯ</span>
+                        <h3 id="purchase-story-title">История заказов</h3>
+                    </div>
+                    <span class="story-spark" aria-hidden="true">✦</span>
+                </div>
+                <div id="purchase-history" class="story-list" aria-live="polite"></div>
+            </section>
+        </section>
+
+        <!-- ЭКРАН 4: ПОМОЩЬ -->
+        <section id="tab-help" class="tab-content">
+            <div class="card glass-card help-banner">
+                <h2>Поддержка 24/7</h2>
+                <p>Если возникли вопросы по заказу, оплате или доставке — свяжитесь с нами в один клик.</p>
+            </div>
+
+            <div class="card glass-card help-links">
+                <a id="help-link-admin" href="https://t.me/telegram" class="help-item" onclick="return openTgLink(this.href)">
+                    <div class="help-left">
+                        <span class="help-emoji">👨‍💻</span>
+                        <div>
+                            <strong>Администратор</strong>
+                            <small>Проверка чеков и поддержка</small>
+                        </div>
+                    </div>
+                    <span class="help-arrow">→</span>
+                </a>
+                <a id="help-link-dev" href="https://t.me/telegram" class="help-item" onclick="return openTgLink(this.href)">
+                    <div class="help-left">
+                        <span class="help-emoji">🛠</span>
+                        <div>
+                            <strong>Разработчик</strong>
+                            <small>Технические вопросы</small>
+                        </div>
+                    </div>
+                    <span class="help-arrow">→</span>
+                </a>
+                <a id="help-link-channel" href="https://t.me/telegram" class="help-item" onclick="return openTgLink(this.href)">
+                    <div class="help-left">
+                        <span class="help-emoji">📢</span>
+                        <div>
+                            <strong>Telegram канал</strong>
+                            <small>Новости, курсы и акции</small>
+                        </div>
+                    </div>
+                    <span class="help-arrow">→</span>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
